@@ -8,9 +8,15 @@ This is a course project for **SDS307 Modern Regression Analysis** (SDU Universi
 
 ---
 
+## Question
+How well can the number of plays of a track on Last.fm be predicted from information about the track and its artist, and which factors matter most: the artist's audience, the track information on Last.fm, the genre or the title?
+
+---
+
 ## Data
 - **Source:** Last.fm public API (`tag.getTopTracks`, `track.getInfo`, `artist.getInfo`), collected on October 7, 2026.
-- **Size:** 12,035 tracks by 2,514 artists from 14 genre tags; 23 features after cleaning.
+- **One row** is one track.
+- **Size:** 12,035 tracks by 2,514 artists from 14 genre tags; 27 columns in the dataset, 23 features after cleaning.
 - **Target:** `playcount`, the number of plays of a track. It is very skewed, so the models use $\log(1 + \text{playcount})$.
 - **Features:** Title (length, flags), artist name, track information (duration, album, tags, description), artist statistics (listeners, plays), and the genre tag.
 - **Dataset:** [`lastfm_tracks_public.csv`](lastfm_tracks_public.csv) in this repository (track and artist names are replaced by numeric IDs).
@@ -18,7 +24,9 @@ This is a course project for **SDS307 Modern Regression Analysis** (SDU Universi
 
 ---
 
-## What I Did
+## Method
+I used **linear regression (OLS)** because the goal is not only to predict but to *explain*: each coefficient shows how a factor is linked to popularity, and `statsmodels` gives confidence intervals and tests for every effect.
+
 1. **Collection (`scraper.py`):** Three API methods, one request per second, results saved after every request so the collection can continue after a break.
 2. **Cleaning (`cleaning.py`):** Removed 9 features that carry no information (constant or almost constant), filled the 321 missing durations with the training median, kept the raw data unchanged.
 3. **Analysis (`analysis.ipynb`):**
@@ -40,9 +48,11 @@ This is a course project for **SDS307 Modern Regression Analysis** (SDU Universi
 | **D:** C + genre and rank (full model) | 34 | 0.714 |
 | **Final model** (D without two repeated features) | 32 | **0.711** |
 
-### Visual Diagnostics & Coefficients
+### Key plot
 
 ![Final Model Coefficients](fig7_final_coefficients.png)
+
+*The strongest coefficients of the final model with 95% confidence intervals. Being on an album, having user tags and a larger artist audience go with more plays; some genres (R&B, reggae, blues) have fewer plays than the reference genre (alternative).*
 
 ![Artist Reach Scatter Plot](fig6_artist_reach_scatter.png)
 
@@ -72,6 +82,11 @@ This is a course project for **SDS307 Modern Regression Analysis** (SDU Universi
 - The effects are associations, not causes.
 - The data are one snapshot (October 2026) without release dates.
 - Rows of the same artist are not fully independent (about 4.8 tracks per artist).
+
+---
+
+## What I Learned
+How evaluation design can inflate results: splitting tracks randomly instead of by artist made the model look better than it really is (R² 0.751 vs 0.714). I also learned to check model assumptions and multicollinearity instead of trusting the coefficients blindly.
 
 ---
 
